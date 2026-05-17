@@ -6,9 +6,9 @@ import javafx.stage.Stage;
 public class Main extends Application {
 
     @Override
-    public void start(Stage primaryStage) {
-        primaryStage.setTitle("Health Assistance System");
-        primaryStage.show();
+    public void start(Stage stage) {
+        stage.setTitle("Health Assistance System");
+        stage.show();
     }
 
     public static void main(String[] args) {
