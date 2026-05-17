@@ -24,7 +24,8 @@ public class LoginView extends Application {
         passwordField.setPromptText("Enter Password");
 
         Button loginBtn = new Button("Login");
-
+        loginBtn.getStyleClass().add("login-button");
+        
         Label message = new Label();
 
         loginBtn.setOnAction(e -> {
@@ -37,28 +38,31 @@ public class LoginView extends Application {
 
             if (user != null) {
 
-                Session.setUser(user);
-                message.setText("Login successful!");
-
                 if (user.getRole().equalsIgnoreCase("admin")) {
-                    new AdminDashboard(user).show(new Stage());
+                    new AdminDashboard(user).show(stage);
                 } else if (user.getRole().equalsIgnoreCase("doctor")) {
-                    new DoctorDashboard(user).show(new Stage());
+                    new DoctorDashboard(user).show(stage);
                 } else {
-                    new PatientDashboard(user).show(new Stage());
+                    new PatientDashboard(user).show(stage);
                 }
 
-                stage.close();
-
             } else {
-                message.setText("Invalid username or password!");
+                message.setText("Invalid Username or Password");
             }
         });
+        
+        
+        VBox card = new VBox(15, title, usernameField, passwordField, loginBtn, message);
+        card.getStyleClass().add("login-card");
 
-        VBox root = new VBox(15, title, usernameField, passwordField, loginBtn, message);
+        VBox root = new VBox(card);
         root.setAlignment(Pos.CENTER);
 
         Scene scene = new Scene(root, 400, 300);
+        
+        scene.getStylesheets().add(
+        	    getClass().getResource("style.css").toExternalForm()
+        	);
 
         stage.setTitle("Login");
         stage.setScene(scene);

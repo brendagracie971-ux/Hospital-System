@@ -3,6 +3,7 @@ package view;
 import database.AppointmentDAO;
 import database.DoctorDAO;
 import database.PatientDAO;
+import util.Roles;
 import javafx.collections.FXCollections;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
@@ -52,10 +53,11 @@ public class AppointmentView {
         table.getColumns().addAll(idCol, doctorCol, patientCol, timeCol, statusCol);
 
         bookBtn.setOnAction(e -> {
-            if (!currentUser.getRole().equals("PATIENT")) {
-                msg.setText("Only patients can book appointments");
-                return;
-            }
+        	if (!Roles.PATIENT.equalsIgnoreCase(currentUser.getRole())) {
+        	    msg.setText("Only patients can book appointments");
+        	    return;
+        	}
+            
             Patient p = PatientDAO.findByUserId(currentUser.getId());
             Doctor d = doctorBox.getValue();
 

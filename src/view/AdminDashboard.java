@@ -1,113 +1,121 @@
 package view;
 
-import database.PatientDAO;
 import database.DoctorDAO;
+import database.PatientDAO;
 import javafx.collections.FXCollections;
+import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import model.*;
-
-import model.User;
 
 public class AdminDashboard {
 
     private User admin;
+    private BorderPane root;
 
-    // ✅ PROPER CONSTRUCTOR
     public AdminDashboard(User admin) {
         this.admin = admin;
     }
 
     public void show(Stage stage) {
+        root = new BorderPane();
 
-        // ================= PATIENT FIELDS =================
+        root.setTop(createTopBar());
+        root.setLeft(createSidebar());
+        root.setCenter(createDashboardHome());
+
+        Scene scene = new Scene(root, 1100, 700);
+        scene.getStylesheets().add(
+                getClass().getResource("/view/style.css").toExternalForm()
+        );
+
+        stage.setScene(scene);
+        stage.setTitle("Admin Dashboard");
+        stage.show();
+    }
+
+    private HBox createTopBar() {
+        Label title = new Label("ADMIN CONTROL PANEL");
+        Label userLabel = new Label("Logged in as: " + admin.getUsername());
+
+        HBox top = new HBox(20, title, userLabel);
+        top.getStyleClass().add("admin-topbar");
+        return top;
+    }
+
+    private VBox createSidebar() {
+        Button homeBtn = new Button("Dashboard");
+        Button patientBtn = new Button("Patients");
+        Button doctorBtn = new Button("Doctors");
+
+        homeBtn.setMaxWidth(Double.MAX_VALUE);
+        patientBtn.setMaxWidth(Double.MAX_VALUE);
+        doctorBtn.setMaxWidth(Double.MAX_VALUE);
+
+        VBox box = new VBox(15, homeBtn, patientBtn, doctorBtn);
+        box.getStyleClass().add("admin-sidebar");
+
+        homeBtn.setOnAction(e -> root.setCenter(createDashboardHome()));
+        patientBtn.setOnAction(e -> root.setCenter(createPatientModule()));
+        doctorBtn.setOnAction(e -> root.setCenter(createDoctorModule()));
+
+        return box;
+    }
+
+    private VBox createDashboardHome() {
+        Label welcome = new Label("Welcome Admin, " + admin.getUsername());
+        welcome.getStyleClass().add("title");
+
+        VBox box = new VBox(15, welcome);
+        box.getStyleClass().add("admin-card");
+        box.setPadding(new Insets(20));
+        return box;
+    }
+
+    private VBox createPatientModule() {
         TextField pName = new TextField();
-        pName.setPromptText("Patient Name");
+        pName.setPromptText("Enter patient name");
 
         TextField pAge = new TextField();
-        pAge.setPromptText("Age");
+        pAge.setPromptText("Enter age");
 
         TextField pGender = new TextField();
-        pGender.setPromptText("Gender");
+        pGender.setPromptText("Enter gender");
 
         TextField pPhone = new TextField();
-        pPhone.setPromptText("Phone");
+        pPhone.setPromptText("Enter phone number");
 
         TextField pUserId = new TextField();
-        pUserId.setPromptText("User ID");
+        pUserId.setPromptText("Enter linked user ID");
 
-        Button addPatientBtn = new Button("Add Patient");
+        Button addBtn = new Button("Add Patient");
+        addBtn.getStyleClass().add("admin-button");
 
-        TableView<Patient> patientTable = new TableView<>();
+        TableView<Patient> table = new TableView<>();
+        table.getStyleClass().add("admin-table");
 
-        // ================= DOCTOR FIELDS =================
-        TextField dName = new TextField();
-        dName.setPromptText("Doctor Name");
+        TableColumn<Patient, Integer> id = new TableColumn<>("ID");
+        id.setCellValueFactory(new PropertyValueFactory<>("id"));
 
-        TextField dSpec = new TextField();
-        dSpec.setPromptText("Specialization");
+        TableColumn<Patient, String> name = new TableColumn<>("Name");
+        name.setCellValueFactory(new PropertyValueFactory<>("name"));
 
-        TextField dSchedule = new TextField();
-        dSchedule.setPromptText("Schedule");
+        TableColumn<Patient, Integer> age = new TableColumn<>("Age");
+        age.setCellValueFactory(new PropertyValueFactory<>("age"));
 
-        Button addDoctorBtn = new Button("Add Doctor");
+        TableColumn<Patient, String> gender = new TableColumn<>("Gender");
+        gender.setCellValueFactory(new PropertyValueFactory<>("gender"));
 
-        TableView<Doctor> doctorTable = new TableView<>();
+        TableColumn<Patient, String> contact = new TableColumn<>("Contact");
+        contact.setCellValueFactory(new PropertyValueFactory<>("contact"));
 
-        Label msg = new Label();
+        table.getColumns().addAll(id, name, age, gender, contact);
+        table.setItems(FXCollections.observableArrayList(PatientDAO.getAllPatients()));
 
-        // ======================================================
-        // PATIENT TABLE
-        // ======================================================
-        TableColumn<Patient, Integer> pid = new TableColumn<>("ID");
-        pid.setCellValueFactory(new PropertyValueFactory<>("id"));
-
-        TableColumn<Patient, String> pname = new TableColumn<>("Name");
-        pname.setCellValueFactory(new PropertyValueFactory<>("name"));
-
-        TableColumn<Patient, Integer> page = new TableColumn<>("Age");
-        page.setCellValueFactory(new PropertyValueFactory<>("age"));
-
-        TableColumn<Patient, String> pgender = new TableColumn<>("Gender");
-        pgender.setCellValueFactory(new PropertyValueFactory<>("gender"));
-
-        TableColumn<Patient, String> pphone = new TableColumn<>("Phone");
-        pphone.setCellValueFactory(new PropertyValueFactory<>("phone"));
-
-        patientTable.getColumns().addAll(pid, pname, page, pgender, pphone);
-
-        // ======================================================
-        // DOCTOR TABLE
-        // ======================================================
-        TableColumn<Doctor, Integer> did = new TableColumn<>("ID");
-        did.setCellValueFactory(new PropertyValueFactory<>("id"));
-
-        TableColumn<Doctor, String> dname = new TableColumn<>("Name");
-        dname.setCellValueFactory(new PropertyValueFactory<>("name"));
-
-        TableColumn<Doctor, String> dspec = new TableColumn<>("Specialization");
-        dspec.setCellValueFactory(new PropertyValueFactory<>("specialization"));
-
-        TableColumn<Doctor, String> dschedule = new TableColumn<>("Schedule");
-        dschedule.setCellValueFactory(new PropertyValueFactory<>("schedule"));
-
-        doctorTable.getColumns().addAll(did, dname, dspec, dschedule);
-
-        // ================= LOAD DATA =================
-        patientTable.setItems(FXCollections.observableArrayList(
-                PatientDAO.getAllPatients()
-        ));
-
-        doctorTable.setItems(FXCollections.observableArrayList(
-                DoctorDAO.getAllDoctors()
-        ));
-
-        // ================= ADD PATIENT =================
-        addPatientBtn.setOnAction(e -> {
-
+        addBtn.setOnAction(e -> {
             try {
                 Patient p = new Patient(
                         0,
@@ -119,22 +127,58 @@ public class AdminDashboard {
                 );
 
                 PatientDAO.addPatient(p);
-
-                msg.setText("Patient added");
-
-                patientTable.setItems(FXCollections.observableArrayList(
-                        PatientDAO.getAllPatients()
-                ));
-
+                table.setItems(FXCollections.observableArrayList(PatientDAO.getAllPatients()));
             } catch (Exception ex) {
-                msg.setText("Invalid patient input");
                 ex.printStackTrace();
             }
         });
 
-        // ================= ADD DOCTOR =================
-        addDoctorBtn.setOnAction(e -> {
+        VBox form = new VBox(10,
+                new Label("Add Patient"),
+                pName, pAge, pGender, pPhone, pUserId, addBtn
+        );
+        form.getStyleClass().add("admin-card");
 
+        VBox tableContainer = new VBox(table);
+        tableContainer.getStyleClass().add("admin-card");
+
+        VBox module = new VBox(20, form, tableContainer);
+        module.setPadding(new Insets(20));
+        return module;
+    }
+
+    private VBox createDoctorModule() {
+        TextField dName = new TextField();
+        dName.setPromptText("Enter doctor name");
+
+        TextField dSpec = new TextField();
+        dSpec.setPromptText("Enter specialization");
+
+        TextField dSchedule = new TextField();
+        dSchedule.setPromptText("Enter schedule");
+
+        Button addBtn = new Button("Add Doctor");
+        addBtn.getStyleClass().add("admin-button");
+
+        TableView<Doctor> table = new TableView<>();
+        table.getStyleClass().add("admin-table");
+
+        TableColumn<Doctor, Integer> id = new TableColumn<>("ID");
+        id.setCellValueFactory(new PropertyValueFactory<>("id"));
+
+        TableColumn<Doctor, String> name = new TableColumn<>("Name");
+        name.setCellValueFactory(new PropertyValueFactory<>("name"));
+
+        TableColumn<Doctor, String> spec = new TableColumn<>("Specialization");
+        spec.setCellValueFactory(new PropertyValueFactory<>("specialization"));
+
+        TableColumn<Doctor, String> schedule = new TableColumn<>("Schedule");
+        schedule.setCellValueFactory(new PropertyValueFactory<>("schedule"));
+
+        table.getColumns().addAll(id, name, spec, schedule);
+        table.setItems(FXCollections.observableArrayList(DoctorDAO.getAllDoctors()));
+
+        addBtn.setOnAction(e -> {
             try {
                 Doctor d = new Doctor(
                         0,
@@ -145,38 +189,23 @@ public class AdminDashboard {
                 );
 
                 DoctorDAO.addDoctor(d);
-
-                msg.setText("Doctor added");
-
-                doctorTable.setItems(FXCollections.observableArrayList(
-                        DoctorDAO.getAllDoctors()
-                ));
-
+                table.setItems(FXCollections.observableArrayList(DoctorDAO.getAllDoctors()));
             } catch (Exception ex) {
-                msg.setText("Invalid doctor input");
                 ex.printStackTrace();
             }
         });
 
-        // ================= LAYOUT =================
-        VBox root = new VBox(10,
-
-                new Label("=== PATIENT MANAGEMENT ==="),
-                pName, pAge, pGender, pPhone, pUserId,
-                addPatientBtn,
-                patientTable,
-
-                new Label("=== DOCTOR MANAGEMENT ==="),
-                dName, dSpec, dSchedule,
-                addDoctorBtn,
-                doctorTable,
-
-                msg
+        VBox form = new VBox(10,
+                new Label("Add Doctor"),
+                dName, dSpec, dSchedule, addBtn
         );
+        form.getStyleClass().add("admin-card");
 
-        Scene scene = new Scene(root, 900, 700);
-        stage.setScene(scene);
-        stage.setTitle("Admin Dashboard");
-        stage.show();
+        VBox tableContainer = new VBox(table);
+        tableContainer.getStyleClass().add("admin-card");
+
+        VBox module = new VBox(20, form, tableContainer);
+        module.setPadding(new Insets(20));
+        return module;
     }
 }
